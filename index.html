@@ -1,0 +1,384 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { 
+  Plus,
+  TrendingUp, 
+  TrendingDown, 
+  AlertCircle, 
+  Target, 
+  Zap,
+  Coffee,
+  Car,
+  Home,
+  ShoppingBag,
+  BookOpen,
+  Plane,
+  Gamepad2,
+  Heart,
+  DollarSign,
+  Bell,
+  Trophy,
+  Clock,
+  CheckCircle
+} from 'lucide-react';
+
+const StudentFinanceManager = () => {
+  // Simplified state with student-friendly data
+  const [expenses, setExpenses] = useState([
+    { id: 1, description: "Engineering textbooks", amount: 1200, category: "books", date: "2025-09-10", type: "expense" },
+    { id: 2, description: "Dominos pizza with friends", amount: 350, category: "food", date: "2025-09-11", type: "expense" },
+    { id: 3, description: "Part-time job payment", amount: 8000, category: "income", date: "2025-09-01", type: "income" },
+    { id: 4, description: "Auto to college", amount: 25, category: "travel", date: "2025-09-12", type: "expense" },
+    { id: 5, description: "Room rent", amount: 3500, category: "rent", date: "2025-09-01", type: "expense" },
+  ]);
+
+  const [goals, setGoals] = useState([
+    { id: 1, title: "New Laptop", target: 45000, current: 28000, deadline: "2025-12-31", icon: "📱" },
+    { id: 2, title: "Goa Trip", target: 15000, current: 6500, deadline: "2026-01-15", icon: "✈" },
+    { id: 3, title: "Emergency Fund", target: 10000, current: 3200, deadline: "2026-03-30", icon: "🛡" }
+  ]);
+
+  const [quickAmount, setQuickAmount] = useState('');
+  const [quickCategory, setQuickCategory] = useState('food');
+  const [quickDescription, setQuickDescription] = useState('');
+  const [activeTab, setActiveTab] = useState('home');
+
+  // Student-friendly categories with emojis
+  const categories = {
+    food: { name: 'Food', icon: Coffee, emoji: '🍕', color: 'bg-orange-100 text-orange-600' },
+    travel: { name: 'Travel', icon: Car, emoji: '🚗', color: 'bg-blue-100 text-blue-600' },
+    books: { name: 'Books', icon: BookOpen, emoji: '📚', color: 'bg-green-100 text-green-600' },
+    rent: { name: 'Rent', icon: Home, emoji: '🏠', color: 'bg-purple-100 text-purple-600' },
+    shopping: { name: 'Shopping', icon: ShoppingBag, emoji: '🛍', color: 'bg-pink-100 text-pink-600' },
+    fun: { name: 'Fun', icon: Gamepad2, emoji: '🎮', color: 'bg-yellow-100 text-yellow-600' },
+  };
+
+  // Quick expense amounts for students
+  const quickAmounts = [50, 100, 200, 500];
+
+  // Add expense with minimal clicks
+  const addQuickExpense = (amount, category) => {
+    const expense = {
+      id: Date.now(),
+      description: quickDescription || ${categories[category].name} expense,
+      amount: amount,
+      category: category,
+      date: new Date().toISOString().split('T')[0],
+      type: 'expense'
+    };
+    
+    setExpenses([expense, ...expenses]);
+    setQuickDescription('');
+  };
+
+  // Add money to goal
+  const addToGoal = (goalId, amount) => {
+    setGoals(goals.map(goal => 
+      goal.id === goalId 
+        ? { ...goal, current: Math.min(goal.current + amount, goal.target) }
+        : goal
+    ));
+  };
+
+  // Calculate monthly stats
+  const monthlyStats = useMemo(() => {
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    const monthlyExpenses = expenses.filter(e => 
+      e.date.startsWith(currentMonth) && e.type === 'expense'
+    );
+    const monthlyIncome = expenses.filter(e => 
+      e.date.startsWith(currentMonth) && e.type === 'income'
+    );
+    
+    const totalExpenses = monthlyExpenses.reduce((sum, e) => sum + e.amount, 0);
+    const totalIncome = monthlyIncome.reduce((sum, e) => sum + e.amount, 0);
+    
+    return {
+      totalExpenses,
+      totalIncome,
+      balance: totalIncome - totalExpenses,
+    };
+  }, [expenses]);
+
+  // Category spending
+  const categorySpending = useMemo(() => {
+    const spending = {};
+    Object.keys(categories).forEach(cat => {
+      spending[cat] = expenses
+        .filter(e => e.category === cat && e.type === 'expense')
+        .reduce((sum, e) => sum + e.amount, 0);
+    });
+    return spending;
+  }, [expenses]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50">
+      {/* Simple Header */}
+      <div className="bg-white shadow-sm">
+        <div className="max-w-4xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center">
+              <div className="w-10 h-10 bg-teal-500 rounded-full flex items-center justify-center">
+                <DollarSign className="w-6 h-6 text-white" />
+              </div>
+              <h1 className="ml-3 text-xl font-bold text-gray-800">Student Money</h1>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-gray-500">This Month</p>
+              <p className={text-lg font-bold ${monthlyStats.balance >= 0 ? 'text-teal-600' : 'text-red-500'}}>
+                ₹{monthlyStats.balance.toFixed(0)}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-4 py-6">
+        {/* Simple Tab Navigation */}
+        <div className="flex bg-white rounded-xl p-1 mb-6 shadow-sm">
+          {[
+            { id: 'home', label: 'Home', icon: '🏠' },
+            { id: 'expenses', label: 'Expenses', icon: '📝' },
+            { id: 'goals', label: 'Goals', icon: '🎯' }
+          ].map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 flex items-center justify-center px-4 py-3 rounded-lg transition-all ${
+                activeTab === tab.id
+                  ? 'bg-teal-500 text-white shadow-md'
+                  : 'text-gray-600 hover:bg-gray-50'
+              }`}
+            >
+              <span className="text-lg mr-2">{tab.icon}</span>
+              <span className="font-medium">{tab.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Home Tab - Quick Actions */}
+        {activeTab === 'home' && (
+          <div className="space-y-6">
+            {/* Quick Stats */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-white rounded-xl p-4 shadow-sm">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                    <TrendingUp className="w-5 h-5 text-green-600" />
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm text-gray-500">Income</p>
+                    <p className="text-xl font-bold text-gray-800">₹{monthlyStats.totalIncome}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white rounded-xl p-4 shadow-sm">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                    <TrendingDown className="w-5 h-5 text-red-600" />
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm text-gray-500">Spent</p>
+                    <p className="text-xl font-bold text-gray-800">₹{monthlyStats.totalExpenses}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Super Quick Add - 1 Click */}
+            <div className="bg-white rounded-xl p-6 shadow-sm">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                <Zap className="w-5 h-5 text-teal-500 mr-2" />
+                Quick Add Expense
+              </h3>
+              
+              {/* Optional description */}
+              <input
+                type="text"
+                placeholder="What did you buy? (optional)"
+                value={quickDescription}
+                onChange={(e) => setQuickDescription(e.target.value)}
+                className="w-full p-3 border border-gray-200 rounded-lg mb-4 focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              />
+
+              {/* Category buttons */}
+              <div className="grid grid-cols-3 gap-3 mb-4">
+                {Object.entries(categories).map(([key, cat]) => (
+                  <button
+                    key={key}
+                    onClick={() => setQuickCategory(key)}
+                    className={`p-3 rounded-lg border-2 transition-all ${
+                      quickCategory === key 
+                        ? 'border-teal-500 bg-teal-50' 
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    <div className="text-2xl mb-1">{cat.emoji}</div>
+                    <div className="text-sm font-medium text-gray-700">{cat.name}</div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Amount buttons - 1 click to add */}
+              <div className="grid grid-cols-4 gap-3">
+                {quickAmounts.map(amount => (
+                  <button
+                    key={amount}
+                    onClick={() => addQuickExpense(amount, quickCategory)}
+                    className="bg-teal-500 text-white p-4 rounded-lg hover:bg-teal-600 transition-colors font-semibold"
+                  >
+                    ₹{amount}
+                  </button>
+                ))}
+              </div>
+
+              {/* Custom amount */}
+              <div className="mt-4 flex gap-3">
+                <input
+                  type="number"
+                  placeholder="Custom amount"
+                  value={quickAmount}
+                  onChange={(e) => setQuickAmount(e.target.value)}
+                  className="flex-1 p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                />
+                <button
+                  onClick={() => {
+                    if (quickAmount) {
+                      addQuickExpense(parseFloat(quickAmount), quickCategory);
+                      setQuickAmount('');
+                    }
+                  }}
+                  className="bg-teal-500 text-white px-6 py-3 rounded-lg hover:bg-teal-600 transition-colors font-semibold"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+
+            {/* Category Overview */}
+            <div className="bg-white rounded-xl p-6 shadow-sm">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4">This Month's Spending</h3>
+              <div className="space-y-3">
+                {Object.entries(categories).map(([key, cat]) => {
+                  const amount = categorySpending[key];
+                  const maxSpending = Math.max(...Object.values(categorySpending));
+                  const percentage = maxSpending > 0 ? (amount / maxSpending) * 100 : 0;
+                  
+                  return (
+                    <div key={key} className="flex items-center">
+                      <div className="text-xl mr-3">{cat.emoji}</div>
+                      <div className="flex-1">
+                        <div className="flex justify-between items-center mb-1">
+                          <span className="text-sm font-medium text-gray-700">{cat.name}</span>
+                          <span className="text-sm font-bold text-gray-800">₹{amount}</span>
+                        </div>
+                        <div className="w-full bg-gray-100 rounded-full h-2">
+                          <div 
+                            className="bg-teal-500 h-2 rounded-full transition-all duration-500"
+                            style={{ width: ${percentage}% }}
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Expenses Tab */}
+        {activeTab === 'expenses' && (
+          <div className="bg-white rounded-xl shadow-sm">
+            <div className="p-6 border-b border-gray-100">
+              <h3 className="text-lg font-semibold text-gray-800">Recent Expenses</h3>
+            </div>
+            <div className="divide-y divide-gray-50">
+              {expenses.slice(0, 15).map(expense => (
+                <div key={expense.id} className="p-4 flex items-center">
+                  <div className="text-2xl mr-4">
+                    {categories[expense.category]?.emoji || '💰'}
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-800">{expense.description}</p>
+                    <p className="text-sm text-gray-500">
+                      {categories[expense.category]?.name || expense.category} • {expense.date}
+                    </p>
+                  </div>
+                  <div className={font-bold text-lg ${expense.type === 'income' ? 'text-green-600' : 'text-red-500'}}>
+                    {expense.type === 'income' ? '+' : '-'}₹{expense.amount}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Goals Tab */}
+        {activeTab === 'goals' && (
+          <div className="space-y-6">
+            {goals.map(goal => {
+              const progress = (goal.current / goal.target) * 100;
+              const remaining = goal.target - goal.current;
+              const daysLeft = Math.ceil((new Date(goal.deadline) - new Date()) / (1000 * 60 * 60 * 24));
+              
+              return (
+                <div key={goal.id} className="bg-white rounded-xl p-6 shadow-sm">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center">
+                      <div className="text-3xl mr-4">{goal.icon}</div>
+                      <div>
+                        <h3 className="text-lg font-bold text-gray-800">{goal.title}</h3>
+                        <p className="text-sm text-gray-500">{daysLeft} days left</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-2xl font-bold text-teal-600">{Math.round(progress)}%</p>
+                    </div>
+                  </div>
+                  
+                  {/* Progress bar */}
+                  <div className="mb-4">
+                    <div className="w-full bg-gray-100 rounded-full h-4">
+                      <div 
+                        className="bg-teal-500 h-4 rounded-full transition-all duration-700"
+                        style={{ width: ${Math.min(progress, 100)}% }}
+                      ></div>
+                    </div>
+                    <div className="flex justify-between text-sm text-gray-600 mt-2">
+                      <span>₹{goal.current.toLocaleString()}</span>
+                      <span>₹{goal.target.toLocaleString()}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-center mb-4">
+                    <span className="text-sm text-gray-600">₹{remaining.toLocaleString()} to go</span>
+                    {progress >= 100 && (
+                      <div className="flex items-center text-green-600">
+                        <Trophy className="w-4 h-4 mr-1" />
+                        <span className="text-sm font-medium">Completed!</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {progress < 100 && (
+                    <div className="grid grid-cols-4 gap-2">
+                      {[100, 500, 1000, 2000].map(amount => (
+                        <button
+                          key={amount}
+                          onClick={() => addToGoal(goal.id, amount)}
+                          className="bg-teal-100 text-teal-700 py-2 px-3 rounded-lg hover:bg-teal-200 transition-colors text-sm font-medium"
+                        >
+                          +₹{amount}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
